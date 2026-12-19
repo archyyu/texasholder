@@ -1,0 +1,340 @@
+<div class="game-page container-fluid mobile-game-page">
+  @if (loading()) {
+    <div class="text-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-3">Loading game...</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (!loading() && gameState(); as gs) {
+    <div class="game-container">
+      <!-- Mobile Header -->
+      <div class="mobile-header">
+        <div class="header-top">
+          <h1 class="room-name">{{ gs.roomName }}</h1>
+          <button (click)="leaveRoomNow()" class="btn btn-danger btn-sm" [disabled]="loading()">
+            Leave
+          </button>
+        </div>
+        <div class="header-stats">
+          <span class="stat-badge" title="Hand Number">
+            <strong>Hand #</strong>{{ gs.roundNum || 0 }}
+          </span>
+          <span class="stat-badge" title="Current Round">
+            <strong>{{ roundIndexName(gs.roundIndex) }}</strong>
+          </span>
+          <span class="stat-badge" title="Total Pot">
+            <strong>Pot:</strong> {{ gs.potAmount || 0 }}
+          </span>
+          <span class="stat-badge" title="Highest bet in current round">
+            <strong>Round Max:</strong> {{ gs.currentBetAmount || 0 }}
+          </span>
+          @if (currentPlayer(); as cp) {
+            <span class="stat-badge" title="Your bets in the current round">
+              <strong>My Round:</strong> {{ cp.currentBet || 0 }}
+            </span>
+            <span class="stat-badge" title="Your total bets in this hand">
+              <strong>My Total:</strong> {{ cp.totalBet || 0 }}
+            </span>
+          }
+          <span class="stat-badge">
+            <strong>Chips:</strong> {{ currentPlayer()?.chips || player()?.allMoney || 0 }}
+          </span>
+          <span class="stat-badge phase-badge">
+            {{ gamePhaseText(gs.gamePhase || 'LOBBY') }}
+          </span>
+          <span class="stat-badge ws-badge" [title]="isConnected() ? 'WebSocket connected - real-time updates' : 'WebSocket disconnected - using polling'">
+            <i class="bi" [class.bi-wifi]="isConnected()" [class.bi-wifi-off]="!isConnected()"></i>
+            {{ isConnected() ? 'Live' : 'Polling' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Table Area with Visual Poker Table -->
+      <div class="poker-table-container">
+        <div class="poker-table">
+          <!-- 8 Seats evenly distributed around the table -->
+          @for (seat of seats; track seat.id) {
+            <div class="seat-wrapper" [style.top]="seat.top" [style.left]="seat.left">
+              <div
+                class="seat-card"
+                [class.occupied]="isSeatOccupied(seat.id)"
+                [class.selected]="playerSeatId() === seat.id"
+                [class.current-turn]="gs.currentPlayerSeat === seat.id"
+                (click)="onSeatClick(seat.id)"
+              >
+                <div class="seat-number">{{ seat.id }}</div>
+                @if (isSeatOccupied(seat.id)) {
+                  <div class="seat-info">
+                    <div class="player-name">{{ getPlayerName(seat.id) }}</div>
+                    <div class="player-chips">{{ getPlayerChips(seat.id) }}</div>
+                    @if (getPlayerCurrentBet(seat.id) > 0) {
+                      <div class="player-round-bet">💰 {{ getPlayerCurrentBet(seat.id) }}</div>
+                    }
+                    @if (gs.currentPlayerSeat === seat.id) {
+                      <div class="turn-timer">{{ localCountDown() }}s</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Individual Seat Win Badges -->
+          @for (seat of seats; track seat.id) {
+            @if (getWinAmount(seat.id) > 0) {
+              <div class="seat-win-badge-wrapper" [style.top]="seat.top" [style.left]="seat.left">
+                <div class="seat-win-badge">
+                  <span class="win-plus">+</span>{{ getWinAmount(seat.id) }}
+                </div>
+              </div>
+            }
+          }
+
+          <!-- Table Center (Community Cards) -->
+          <div class="table-center">
+            <div class="community-cards-display">
+              <div class="community-cards-grid">
+                @for (card of communityCards(); track $index) {
+                  <div class="playing-card">
+                    <div class="card-content" [class.red-suit]="isRedSuit(card.tag)">
+                      <div class="card-rank">{{ formatCardRank(card.num) }}</div>
+                      <div class="card-suit">{{ formatCardSuit(card.tag) }}</div>
+                    </div>
+                  </div>
+                }
+                @for (i of emptyCardSlots(); track i) {
+                  <div class="playing-card empty">
+                    <div class="card-content"></div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Winner Announcement Overlay -->
+            @if (winners().length > 0) {
+              <div class="winner-announcement shadow-lg">
+                <div class="winner-title">
+                  <span class="crown">👑</span> Winners
+                </div>
+                <div class="winner-list">
+                  @for (winner of winners(); track winner.seatId) {
+                    <div class="winner-item">
+                      <span class="winner-name">{{ winner.playerName }}</span>
+                      <span class="winner-amount">+{{ winner.winAmount }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Your Hand -->
+      <div class="player-hand-section">
+        <h6>Your Hand</h6>
+        <div class="hand-cards">
+          @if (playerCards().length > 0) {
+            <div class="cards-grid">
+              @for (card of playerCards(); track $index) {
+                <div class="playing-card">
+                  <div class="card-content" [class.red-suit]="isRedSuit(card.tag)">
+                    <div class="card-rank">{{ formatCardRank(card.num) }}</div>
+                    <div class="card-suit">{{ formatCardSuit(card.tag) }}</div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="no-cards">
+              <small>Cards not revealed - tap "Look Cards"</small>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-section">
+        @if (!isGameInProgress()) {
+          <div class="lobby-actions">
+            <button
+              (click)="showSeatSelection.set(true)"
+              class="btn btn-primary btn-lg"
+              [disabled]="!canSitDown()"
+            >
+              <span>🪑</span> Sit Down
+            </button>
+
+            <button
+              (click)="performAction('STANDUP')"
+              class="btn btn-warning btn-lg"
+              [disabled]="loading() || !canStandUp()"
+            >
+              Stand Up
+            </button>
+
+            <button
+              (click)="startGame()"
+              class="btn btn-success btn-lg"
+              [disabled]="loading() || !canJoinGame()"
+            >
+              <span>🎮</span> Start Game
+            </button>
+          </div>
+        }
+
+        @if (isGameInProgress() && isPlayerTurn()) {
+          <div class="game-actions">
+            <div class="your-turn-header">
+              <div class="turn-timer-prominent" [class.warning]="localCountDown() <= 5">
+                <span class="timer-icon">⏳</span>
+                <span class="timer-value">{{ localCountDown() }}</span>
+                <span class="timer-unit">s</span>
+              </div>
+              <div class="turn-label">YOUR TURN</div>
+            </div>
+            <div class="action-row">
+              <button (click)="performAction('FOLD')" class="btn btn-danger">Fold</button>
+              @if (callAmount() === 0) {
+                <button (click)="performAction('CHECK')" class="btn btn-secondary">Check</button>
+              } @else {
+                <button (click)="performAction('CALL')" class="btn btn-primary">
+                  Call {{ callAmount() }}
+                </button>
+              }
+            </div>
+            <div class="action-row">
+              <button (click)="performAction('RAISE')" class="btn btn-success">Raise</button>
+              <button (click)="performAction('ALL_IN')" class="btn btn-warning">All In</button>
+              <button (click)="performAction('LOOK')" class="btn btn-info">
+                <span>👀</span> Look Cards
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (isGameInProgress() && !isPlayerTurn()) {
+          <div class="waiting-message">
+            <p>⏳ Waiting for Player {{ gs.currentPlayerId }} (Seat {{ gs.currentPlayerSeat }})</p>
+          </div>
+        }
+      </div>
+
+      <!-- Raise Amount Input -->
+      @if (showRaiseInput()) {
+        <div class="raise-modal">
+          <div class="raise-content">
+            <h6>Enter Raise Amount</h6>
+            <input
+              [(ngModel)]="raiseAmount"
+              name="raiseAmount"
+              type="number"
+              class="form-control"
+              placeholder="Amount"
+              min="0"
+            >
+            <div class="raise-buttons">
+              <button (click)="confirmRaise()" class="btn btn-success">Confirm</button>
+              <button (click)="cancelRaise()" class="btn btn-secondary">Cancel</button>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Game Log -->
+      <div class="game-log-section">
+        <div class="log-header">
+          <h6>Game Log</h6>
+        </div>
+        <div class="log-content" #logContainer>
+          @for (log of gameLog(); track $index) {
+            <div class="log-entry">{{ log }}</div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Seat Selection Modal -->
+  @if (showSeatSelection()) {
+    <div class="modal-overlay" (click)="showSeatSelection.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h5>🎰 Confirm Seat Selection</h5>
+          <button class="btn-close" (click)="showSeatSelection.set(false)">×</button>
+        </div>
+
+        @if (playerSeatId() !== null) {
+          <div class="modal-body">
+            <div class="seat-confirmation">
+              <div class="selected-seat-display">
+                <div class="seat-icon">{{ playerSeatId() }}</div>
+                <p>You selected <strong>Seat {{ playerSeatId() }}</strong></p>
+              </div>
+            </div>
+          </div>
+        }
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="showSeatSelection.set(false)">Cancel</button>
+          <button
+            class="btn btn-primary"
+            (click)="confirmSeatSelection()"
+            [disabled]="playerSeatId() === null || playerSeatId()! < 1"
+          >
+            Confirm Seat {{ playerSeatId() }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Buy-In Modal -->
+  @if (showBuyInModal()) {
+    <div class="modal-overlay" (click)="showBuyInModal.set(false)">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          @if (playerSeatId() !== null) {
+            <h5>Buy-In for Seat {{ playerSeatId() }}</h5>
+          } @else {
+            <h5>Buy-In</h5>
+          }
+          <button class="btn-close" (click)="showBuyInModal.set(false)">×</button>
+        </div>
+
+        <div class="modal-body">
+          <label class="form-label">Amount ({{ gameService.minBuyIn() }}-{{ gameService.maxBuyIn() }})</label>
+          <input
+            [(ngModel)]="buyInAmount"
+            name="buyInAmount"
+            type="number"
+            class="form-control"
+            [min]="gameService.minBuyIn()"
+            [max]="gameService.maxBuyIn()"
+          >
+          <p class="text-muted mt-2">
+            <small>SB: {{ gameService.smallBlind() }} | BB: {{ gameService.bigBlind() }}</small>
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="showBuyInModal.set(false)">Cancel</button>
+          <button
+            class="btn btn-primary"
+            (click)="performAction('SITDOWN')"
+            [disabled]="loading() || playerSeatId() === null"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
