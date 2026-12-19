@@ -80,9 +80,5 @@ buildNumber.properties
 dezhou.sql
 *.sql
 
-# Docker
-Dockerfile
-.dockerignore
-
 # Coverage reports
 coverage/

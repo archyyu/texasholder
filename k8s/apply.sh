@@ -30,6 +30,10 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
+# Backend ConfigMap (application.yml mounted into the backend pod)
+echo "📄 Creating backend ConfigMap..."
+kubectl apply -f k8s/backend-configmap.yaml
+
 # Deploy backend
 echo "🖥️  Deploying backend..."
 kubectl apply -f k8s/backend-deployment.yaml
@@ -63,7 +67,7 @@ kubectl get svc -n texasholder
 
 echo ""
 echo "🌐 Access your application:"
-echo "  Frontend: http://<your-k3s-node-ip>:30080"
+echo "  Frontend: http://<your-k3s-node-ip>:30082"
 echo "  Backend API: http://<your-k3s-node-ip>:30081"
 echo ""
 echo "💡 To check pod status: kubectl get pods -n texasholder"

@@ -1,8 +1,8 @@
 # Texas Holder Poker — Angular Client
 
-An Angular 18 rewrite of the Vue 3 frontend in [`../vue-client`](../vue-client).
-It talks to the same Spring Boot backend (`../src`) over REST + STOMP/WebSocket
-and implements the same pages and flows.
+The Angular 18 frontend for the Texas Holder poker platform (originally a port
+of the project's earlier Vue 3 client). It talks to the Spring Boot backend
+(`../src`) over REST + STOMP/WebSocket.
 
 ## Tech Stack
 

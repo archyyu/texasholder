@@ -46,11 +46,14 @@ services:
       timeout: 5s
       retries: 3
 
-  # Texas Holder Poker Frontend Service
+  # Texas Holder Poker Frontend Service (Angular client)
   frontend:
     build:
-      context: ./vue-client
+      context: ./angular-client
       dockerfile: Dockerfile
+      args:
+        # Backend URL baked into the Angular bundle at build time
+        API_BASE_URL: http://localhost:8080
     container_name: texasholder-frontend
     depends_on:
       backend:
@@ -58,8 +61,6 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    environment:
-      - VITE_API_BASE_URL=http://localhost:8080
     networks:
       - texasholder-network
     healthcheck:

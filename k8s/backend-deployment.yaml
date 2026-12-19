@@ -17,8 +17,8 @@ spec:
     spec:
       containers:
       - name: backend
-        image: texasholder-backend:latest
-        imagePullPolicy: Never
+        image: ghcr.io/archyyu/texasholder-backend:latest
+        imagePullPolicy: Always
         env:
         - name: SPRING_DATASOURCE_URL
           value: "jdbc:mysql://mysql:3306/texasholder?useUnicode=true&characterEncoding=utf8&allowMultiQueries=true&serverTimezone=UTC"

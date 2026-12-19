@@ -51,6 +51,17 @@ A poker game server built with Spring Boot, providing a modern architecture for 
    curl http://localhost:8080/health
    ```
 
+## CI/CD (GitHub Actions)
+
+Every push to `master` builds the backend and the Angular frontend
+(`angular-client/`) into Docker images, pushes them to GHCR
+(`ghcr.io/archyyu/texasholder-backend` / `...-frontend`), and deploys them to a
+k3s cluster with the manifests in `k8s/`.
+
+- Workflow: [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)
+- Setup (required `KUBECONFIG` secret, optional `API_BASE_URL` variable) and
+  operations guide: [`docs/github-actions-deployment.md`](docs/github-actions-deployment.md)
+
 ## API Documentation
 
 ### Health Endpoints

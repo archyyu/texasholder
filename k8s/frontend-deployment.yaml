@@ -17,11 +17,11 @@ spec:
     spec:
       containers:
       - name: frontend
-        image: texasholder-frontend:latest
-        imagePullPolicy: IfNotPresent
-        env:
-        - name: VITE_API_BASE_URL
-          value: "http://localhost:30081"
+        image: ghcr.io/archyyu/texasholder-frontend:latest
+        imagePullPolicy: Always
+        # The Angular client bakes the backend API URL into the bundle at
+        # image build time (Docker build-arg API_BASE_URL, set from the
+        # GitHub repository variable API_BASE_URL) — no runtime env needed.
         ports:
         - containerPort: 80
           name: http
