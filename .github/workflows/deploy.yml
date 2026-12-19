@@ -1,0 +1,113 @@
+name: Build and Deploy to k3s
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Images are published to GitHub Container Registry (GHCR) under the repo owner:
+#   ghcr.io/<owner>/texasholder-backend   (Spring Boot API, port 8080)
+#   ghcr.io/<owner>/texasholder-frontend  (Angular client, nginx, port 80)
+env:
+  REGISTRY: ghcr.io
+  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/texasholder-backend
+  FRONTEND_IMAGE: ghcr.io/${{ github.repository_owner }}/texasholder-frontend
+
+jobs:
+  build-and-push:
+    name: Build and push Docker images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # required to push to GHCR with GITHUB_TOKEN
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:latest
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push frontend (Angular) image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./angular-client
+          file: ./angular-client/Dockerfile
+          push: true
+          # The Angular client bakes the backend URL in at build time.
+          # Set the repository variable API_BASE_URL (Settings → Variables →
+          # Actions) to e.g. http://<k3s-node-ip>:30081 for real deployments.
+          build-args: |
+            API_BASE_URL=${{ vars.API_BASE_URL || 'http://localhost:30081' }}
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:latest
+            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    name: Deploy to k3s cluster
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install kubectl
+        run: |
+          curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+          kubectl version --client
+
+      - name: Configure kubeconfig
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          printf '%s' "$KUBECONFIG_DATA" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          kubectl cluster-info
+
+      - name: Apply base manifests (namespace, MySQL, config)
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f k8s/mysql-pvc.yaml
+          kubectl apply -f k8s/mysql-configmap.yaml
+          kubectl apply -f k8s/mysql-deployment.yaml
+          echo "Waiting for MySQL to be ready..."
+          kubectl wait --for=condition=ready pod -l app=mysql -n texasholder --timeout=300s
+          kubectl apply -f k8s/backend-configmap.yaml
+
+      - name: Apply backend and frontend manifests
+        run: |
+          kubectl apply -f k8s/backend-deployment.yaml
+          kubectl apply -f k8s/frontend-deployment.yaml
+
+      - name: Roll out the images built in this run
+        run: |
+          kubectl set image deployment/backend backend=${{ env.BACKEND_IMAGE }}:${{ github.sha }} -n texasholder
+          kubectl set image deployment/frontend frontend=${{ env.FRONTEND_IMAGE }}:${{ github.sha }} -n texasholder
+
+      - name: Wait for rollout to finish
+        run: |
+          kubectl rollout status deployment/backend -n texasholder --timeout=300s
+          kubectl rollout status deployment/frontend -n texasholder --timeout=300s
+          kubectl get pods,svc -n texasholder

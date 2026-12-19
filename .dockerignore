@@ -1,0 +1,11 @@
+target/
+.git/
+.github/
+angular-client/node_modules/
+angular-client/dist/
+angular-client/.angular/
+vue-client/node_modules/
+vue-client/dist/
+load-testing/node_modules/
+*.log
+.DS_Store
