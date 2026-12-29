@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import com.archy.texasholder.entity.User;
 import com.archy.texasholder.global.ConstList;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.apache.commons.beanutils.BeanUtils;
 
 import lombok.Data;
 
@@ -18,7 +17,6 @@ import com.archy.texasholder.GameCmdException;
 import com.archy.texasholder.beans.PlayerState;
 import com.archy.texasholder.entity.GameRoomDB;
 import com.archy.texasholder.entity.Player;
-import com.archy.texasholder.entity.RoomDB;
 
 @Data
 public class GameRoom
@@ -60,6 +58,9 @@ public class GameRoom
 	private Integer minPlayers;
 
 	private String gameType;
+
+	// the last updatetime of the room, in seconds since epoch
+	private long lastUpdatetime = System.currentTimeMillis()/1000;
 
 	private static AtomicInteger autoId = new AtomicInteger(0);
 
@@ -119,6 +120,10 @@ public class GameRoom
 	{
 		return this.playerMap.values().stream().collect(Collectors.toList());
 	}
+
+	public boolean isEmpty() {
+		return this.playerMap.isEmpty() && this.spectatorList.isEmpty();
+	}
 	
 	public boolean playerSitDown(int seatId, Player player, int cb) throws GameCmdException
 	{
@@ -151,6 +156,17 @@ public class GameRoom
 		this.addPlayer(seatId,player);
 		this.notifyPlayer(player.toPlayerState());
 		return true;
+	}
+
+	public boolean isActive()
+	{
+		long now = System.currentTimeMillis()/1000;
+		return (now - this.lastUpdatetime) < 5 * 60;
+	}
+
+	public void updateLastUpdatetime()
+	{
+		this.lastUpdatetime = System.currentTimeMillis()/1000;
 	}
 	
 	public boolean playerStandUp(Player player)

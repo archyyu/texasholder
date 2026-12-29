@@ -123,6 +123,8 @@ public class RoomApiController extends BaseApiController {
             // Join the new room
             int ret = room.userJoin(player);
             player.setRoomId(room.getRoomid());
+            player.updateLastActionTime();
+            room.updateLastUpdatetime();
             
             if (ret == 0) {
                 return successResponse("UserEnterRoomOk");

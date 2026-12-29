@@ -37,7 +37,7 @@ public class UserService {
 
     public void cleanUsers()
     {
-        List<Player> usersToLogout = this.playersMap.values().stream().filter(player -> !player.isActive()).collect(Collectors.toList());
+        List<Player> usersToLogout = this.playersMap.values().stream().filter(player -> !player.isStillActive()).collect(Collectors.toList());
         usersToLogout.forEach(player -> {
             this.logoutUser(player.getUid());
         });

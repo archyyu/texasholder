@@ -105,6 +105,9 @@ public class RoomService{
 		// we should have a schedule background job to do that
 		List<GameRoom> roomsToDestroy = this.roomsMap.values().stream().filter(item -> !item.isActive()).collect(Collectors.toList());
 		for (GameRoom room : roomsToDestroy) {
+			if (room.isEmpty()) {
+				this.destroyRoom(room);
+			}
 			this.destroyRoom(room);
 		}
 		

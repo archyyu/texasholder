@@ -42,7 +42,7 @@ public class Player extends User
 	private boolean isCurrentTurn;
 
 	// the last action time of the player, in seconds since epoch
-	private long lastActionTime = System.currentTimeMillis()/1000;
+	private long lastActionTime = System.currentTimeMillis() / 1000;
 
 	// Explicit getters for boolean fields
 	public boolean isHasLooked() {
@@ -257,7 +257,7 @@ public class Player extends User
 	}
 
 	public void updateLastActionTime() {
-		this.lastActionTime = System.currentTimeMillis();
+		this.lastActionTime = System.currentTimeMillis() / 1000;
 	}
 
 	public boolean isStillActive() {

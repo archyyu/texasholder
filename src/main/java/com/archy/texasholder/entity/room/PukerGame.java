@@ -51,9 +51,6 @@ public class PukerGame extends GameRoom
 	private int currentRoundBet = 0;
 	
 	private int publicPoolBet = 0;
-
-	// the last updatetime of the room, in seconds since epoch
-	private long lastUpdatetime = System.currentTimeMillis()/1000;
 	
 	//当前出手玩家
 	private volatile Player currentPlayer = null;
@@ -481,17 +478,6 @@ public class PukerGame extends GameRoom
 			tempPlayer = this.playerList.peek();
 		}
 		this.playerList.poll();
-	}
-
-	public boolean isActive()
-	{
-		long now = System.currentTimeMillis()/1000;
-		return (now - this.lastUpdatetime) < 5 * 60;
-	}
-
-	public void updateLastUpdatetime()
-	{
-		this.lastUpdatetime = System.currentTimeMillis()/1000;
 	}
 	
 	public void settleRoundPlayerOnRoundOver()
@@ -1092,6 +1078,9 @@ public class PukerGame extends GameRoom
 		{
 			//this.gameOverHandle();
 		}
+
+		this.updateLastUpdatetime();
+		player.updateLastActionTime();
 
 		this.notifyRoom();
 		

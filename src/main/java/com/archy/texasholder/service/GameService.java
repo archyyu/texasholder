@@ -30,8 +30,11 @@ public class GameService {
         GameCommand gameCommand = this.gameCommandFactory.getCommand(cmd);
 
         boolean result = gameCommand.execute(room, player, additionalParams);
-        if (result) {
 
+        player.updateLastActionTime();
+        room.updateLastUpdatetime();
+
+        if (result) {
             GameActionDB gameActionDB = GameActionDB.builder()
                                                     .gameroomId(room.getRoomid())
                                                     .action(gameCommand.getCommandName())
