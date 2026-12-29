@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.archy.texasholder.entity.GameActionDB;
 import com.archy.texasholder.entity.GameRoomDB;
 import com.archy.texasholder.entity.Player;
 import com.archy.texasholder.entity.RoomDB;
@@ -46,7 +45,7 @@ public class RoomService{
 
 	private final Logger logger = LoggerFactory.getLogger(getClass());
 
-    private Map<Integer,PukerGame> roomsMap = new ConcurrentHashMap<Integer,PukerGame>();
+    private Map<Integer, PukerGame> roomsMap = new ConcurrentHashMap<Integer,PukerGame>();
 	
 	private Map<Integer, Player> usersMap = new ConcurrentHashMap<Integer, Player>();
 
@@ -100,6 +99,17 @@ public class RoomService{
 		return gameRoom;
 	}
 
+	public void cleanRooms()
+	{
+		// clean rooms that are not active for a long time
+		// we should have a schedule background job to do that
+		List<GameRoom> roomsToDestroy = this.roomsMap.values().stream().filter(item -> !item.isActive()).collect(Collectors.toList());
+		for (GameRoom room : roomsToDestroy) {
+			this.destroyRoom(room);
+		}
+		
+	}
+
 	@Scheduled(fixedRate = 5000)
 	public void tickAllRoom() {
 
@@ -123,6 +133,9 @@ public class RoomService{
 		return this.roomsMap.values().stream().filter(item -> item.getRoomTypeId() == roomTypeId).collect(Collectors.toList());
 	}
 	
+	// a trick to destroy room
+	// if the room is not used for a long time, destroy it
+	// we should have a schedule background job to do that
 	public int destroyRoom(GameRoom room)
 	{
 		roomsMap.remove(room.getRoomid());

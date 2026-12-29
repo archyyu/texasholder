@@ -1,8 +1,10 @@
 package com.archy.texasholder.service;
 
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -18,7 +20,7 @@ public class UserService {
     @Resource
     private UserRepository userRepository;
 
-    private Map<Integer, Player> playersMap = new HashMap<Integer, Player>();
+    private Map<Integer, Player> playersMap = new ConcurrentHashMap<Integer, Player>();
 
     public Optional<User> getUserById(int userId) {
         return this.userRepository.findById(userId);
@@ -31,6 +33,14 @@ public class UserService {
     public int registerUser(User user) {
         this.userRepository.save(user);
         return 1;
+    }
+
+    public void cleanUsers()
+    {
+        List<Player> usersToLogout = this.playersMap.values().stream().filter(player -> !player.isActive()).collect(Collectors.toList());
+        usersToLogout.forEach(player -> {
+            this.logoutUser(player.getUid());
+        });
     }
 
     public Player getUserByUserId(int userId)
@@ -46,6 +56,11 @@ public class UserService {
             }
         }
         return player;
+    }
+
+    public void logoutUser(int userId)
+    {
+        playersMap.remove(userId);
     }
     
     public Player getUserByUsername(String username)

@@ -22,7 +22,6 @@ import com.archy.texasholder.entity.HeartTimer;
 import com.archy.texasholder.entity.MoneyResult;
 import com.archy.texasholder.entity.Player;
 import com.archy.texasholder.entity.Puke;
-import com.archy.texasholder.entity.RoomDB;
 import com.archy.texasholder.entity.puker.PukerHelp;
 import com.archy.texasholder.entity.puker.PukerKit;
 
@@ -52,6 +51,9 @@ public class PukerGame extends GameRoom
 	private int currentRoundBet = 0;
 	
 	private int publicPoolBet = 0;
+
+	// the last updatetime of the room, in seconds since epoch
+	private long lastUpdatetime = System.currentTimeMillis()/1000;
 	
 	//当前出手玩家
 	private volatile Player currentPlayer = null;
@@ -481,6 +483,16 @@ public class PukerGame extends GameRoom
 		this.playerList.poll();
 	}
 
+	public boolean isActive()
+	{
+		long now = System.currentTimeMillis()/1000;
+		return (now - this.lastUpdatetime) < 5 * 60;
+	}
+
+	public void updateLastUpdatetime()
+	{
+		this.lastUpdatetime = System.currentTimeMillis()/1000;
+	}
 	
 	public void settleRoundPlayerOnRoundOver()
 	{

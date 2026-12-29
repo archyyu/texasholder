@@ -41,6 +41,9 @@ public class Player extends User
 	private boolean isDealer;
 	private boolean isCurrentTurn;
 
+	// the last action time of the player, in seconds since epoch
+	private long lastActionTime = System.currentTimeMillis()/1000;
+
 	// Explicit getters for boolean fields
 	public boolean isHasLooked() {
 		return hasLooked;
@@ -251,6 +254,15 @@ public class Player extends User
 	public void updateYourTurnTimeStramp()
 	{
 		this.yourTurnTimeStramp = System.currentTimeMillis();
+	}
+
+	public void updateLastActionTime() {
+		this.lastActionTime = System.currentTimeMillis();
+	}
+
+	public boolean isStillActive() {
+		long now = System.currentTimeMillis() / 1000;
+		return (now - this.lastActionTime) < 5 * 60;
 	}
 	
 	public boolean isDropCardExpired(long now)
