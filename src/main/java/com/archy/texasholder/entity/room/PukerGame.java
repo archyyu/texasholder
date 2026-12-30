@@ -34,18 +34,18 @@ public class PukerGame extends GameRoom
 	@JsonIgnore
 	private Logger log = LoggerFactory.getLogger(getClass());
 
-	//当前的庄家座位号
+	// Current dealer (banker) seat number
 	private int bankSeatId = 0;
 	
 	private int firstSeatIdOnRound = 0;
 	
-	//第几局
+	// Hand number
 	private int roundNum = 0;
 	
-	//第几轮
+	// Betting round number
 	private volatile int round = 0;
 	
-	//最大筹码数
+	// Maximum bet amount
 	private int maxBet = 0;
 	
 	private int maxBetSeatId = 0;
@@ -151,7 +151,7 @@ public class PukerGame extends GameRoom
                     // if(room != null)
                     // {
                     //     log.warn("roomName: " + this.getName() + " seat: " + tempPlayer.getSeatId()
-                    //             + " userId: " + tempPlayer.getUid() + " 两次弃牌，导致被站起 ");
+                    //             + " userId: " + tempPlayer.getUid() + " two folds caused the player to stand up ");
                     //     room.playerStandUp(tempPlayer);
                     // }
 				}
@@ -164,7 +164,7 @@ public class PukerGame extends GameRoom
 	
 	public void gameStartHandle()
 	{
-		log.info("roomName: " + this.getName() + "第" + (this.roundNum + 1) + "轮扑克比赛开始");
+		log.info("roomName: " + this.getName() + " hand " + (this.roundNum + 1) + " poker game started");
 		for(int i=1;i<5;i++) 
 		{
 			roundPoolBet.put(i,0);
@@ -184,7 +184,7 @@ public class PukerGame extends GameRoom
 		this.pukerKit.reSeed();
 		this.flopPlayersPukers();
 		
-		log.info("roomName: " + this.getName() + " 第 " + this.round + " 回合开始");
+		log.info("roomName: " + this.getName() + " round " + this.round + " started");
 		this.settleRoundPlayersOnStart();
 		this.settleNextTurnPlayer();
 		this.notifyRoomPlayerPokeGameStart();
@@ -222,7 +222,7 @@ public class PukerGame extends GameRoom
 			entry.clearPukeInfo();
 			entry.setPlayerState(ConstList.PlayerCareerState.PLAYER_STATE_PLAYER);
 			entry.setGameState(ConstList.PlayerGameState.PLAYER_STATE_PLAYER);
-			log.info("roomName: " + this.getName() + " 参与玩家: seat: " + entry.getSeatId() + " Id: " + entry.getUid());
+			log.info("roomName: " + this.getName() + " participating player: seat: " + entry.getSeatId() + " Id: " + entry.getUid());
 		}
 	}
 	
@@ -344,13 +344,13 @@ public class PukerGame extends GameRoom
 		return this.currentPlayer.get().secsPassWhenYourTurn();
 	}
 	
-	//结束，结算
+	// Game over, settle bets
 	public void balanceBet()
 	{
 		this.winMap.clear();
 		List<Player> players = this.pukerHelp.sortPlayerByPukeMap(this.getPlayers());
 		
-		log.info("roomName: " + this.getName() + " 开始结算");
+		log.info("roomName: " + this.getName() + " starting settlement");
 		
 		for(Player player : players)
 		{
@@ -417,7 +417,7 @@ public class PukerGame extends GameRoom
                 player.addRmoney(totalBet/sameCardPlayers.size());
 			
 				log.info("roomName: " + this.getName() 
-						+ " 奖励   seat : " + player.getSeatId() 
+						+ " reward   seat : " + player.getSeatId() 
 						+ " Id: " + player.getUid()
 						+ " add : " + totalBet/sameCardPlayers.size() );
 				
@@ -562,7 +562,7 @@ public class PukerGame extends GameRoom
 			}
 
 
-			//设置玩家最大手牌
+			// Set the player's best hand
 		}
 
 	}

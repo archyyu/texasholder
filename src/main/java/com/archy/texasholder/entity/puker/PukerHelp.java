@@ -28,7 +28,7 @@ public class PukerHelp {
 	}
 
 	/**
-	 * 生成扑克集合
+	 * Generate the deck of cards
 	 *
 	 */
 	public Map<Integer,Puke> Puke()
@@ -53,7 +53,7 @@ public class PukerHelp {
     public static boolean isStraight(List<Puke> list)
 	{
 		for (int i = 1; i < list.size(); i++)
-		{ // 判断是不是顺子
+		{ // Check whether it is a straight
 			int min = list.get(i).getNum();
 			int max = list.get(i - 1).getNum();
 			if (max != min + 1)
@@ -92,7 +92,7 @@ public class PukerHelp {
 	
 
     /**
-	 * 判断是否是皇家同花顺
+	 * Check whether it is a royal flush
 	 * 
 	 * @param args
 	 */
@@ -248,7 +248,7 @@ public class PukerHelp {
 	}
 
     /**
-	 * 从7张牌中抽出5张牌的21中组合
+	 * All 21 combinations of 5 cards drawn from 7 cards
 	 * 
 	 * @param args
 	 */

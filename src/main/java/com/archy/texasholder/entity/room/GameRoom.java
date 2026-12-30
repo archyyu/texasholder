@@ -39,7 +39,7 @@ public class GameRoom
 
 	public String creator;
 
-	//进入房间，但是尚未坐下的玩家
+	// Players who entered the room but have not sat down yet
 	@JsonIgnore
 	private Set<Player> spectatorList = Collections.synchronizedSet( new HashSet<Player>() );
 	private boolean isLimbo;
@@ -205,8 +205,8 @@ public class GameRoom
 		}
 		else
 		{
-			log.info("roomName: " + this.getName() + "  " + u.getUid() + "已经进入过该房间");
-			return -2;// 已经进入过房间
+			log.info("roomName: " + this.getName() + "  " + u.getUid() + " has already entered this room");
+			return -2; // Already entered the room
 		}
 	}
 

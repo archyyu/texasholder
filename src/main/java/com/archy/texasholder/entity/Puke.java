@@ -2,8 +2,8 @@ package com.archy.texasholder.entity;
 
 public class Puke
 {
-	private String tag; // 图片扑克花色的表示（代表的是红桃、黑桃,梅花、方块)
-	private int num; // 表示扑克牌面的大
+	private String tag; // Card suit image code (hearts, spades, clubs, diamonds)
+	private int num; // Card face value
 
 	public Puke(String tag, int num)
 	{

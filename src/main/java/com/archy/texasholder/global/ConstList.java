@@ -8,21 +8,21 @@ public class ConstList
 
 	public static final String GAME_TYPE_TEXAS_HOLDEM = "texas_holden";
 
-	public static final String CMD_LOOK_CARD = "1"; // 看牌
-	public static final String CMD_ADD_BET = "2"; // 加注
-	public static final String CMD_FOLLOW_BET = "3"; // 跟注
-	public static final String CMD_DROP_CARD = "4"; // 弃牌
-	public static final String CMD_ALL_IN = "5"; // 全下
-	public static final String CMD_SITDOWN = "6"; // 坐下
-	public static final String CMD_STANDUP = "7"; // 站起
+	public static final String CMD_LOOK_CARD = "1"; // Look at cards
+	public static final String CMD_ADD_BET = "2"; // Raise
+	public static final String CMD_FOLLOW_BET = "3"; // Call
+	public static final String CMD_DROP_CARD = "4"; // Fold
+	public static final String CMD_ALL_IN = "5"; // All in
+	public static final String CMD_SITDOWN = "6"; // Sit down
+	public static final String CMD_STANDUP = "7"; // Stand up
 	public static final String CMD_CHECK = "8";
-	public static final String CMD_LEAVE = "106"; // 离开大厅
-	public static final String CMD_ROOMINFO = "9"; // 获取桌面信息
-	public static final String CMD_ROUND_OVER = "rover"; // 结束
-	public static final String CMD_WHO_TURN = "wt"; // 轮到谁！
-	public static final String CMD_SBOT = "sbot"; // 游戏发底牌
-	public static final String CMD_DBT = "dbt"; // 结束分配筹码
-	public static final String CMD_FLUSHACH = "rach"; // 刷新成就列表
+	public static final String CMD_LEAVE = "106"; // Leave lobby
+	public static final String CMD_ROOMINFO = "9"; // Get table info
+	public static final String CMD_ROUND_OVER = "rover"; // Round over
+	public static final String CMD_WHO_TURN = "wt"; // Whose turn!
+	public static final String CMD_SBOT = "sbot"; // Deal hole cards
+	public static final String CMD_DBT = "dbt"; // Finish chip distribution
+	public static final String CMD_FLUSHACH = "rach"; // Refresh achievements list
 
     public enum CMD
     {
@@ -113,7 +113,7 @@ public class ConstList
 
 
 	/**
-	 * 玩家状态 
+	 * Player career state
 	 **/
 	public enum PlayerCareerState
 	{
@@ -161,12 +161,12 @@ public class ConstList
 	public static final int MAXNUMPLAYEROFROOM = 8;
 
 	/**
-	 * 黑桃 > 红桃 > 梅花 > 方块
+	 * Suit ranking: Spades > Hearts > Clubs > Diamonds
 	 */
-	public static String bt = "D"; // 黑桃
-	public static String ht = "C"; // 红桃
-	public static String mh = "B"; // 梅花
-	public static String fk = "A"; // 方块
+	public static String bt = "D"; // Spades
+	public static String ht = "C"; // Hearts
+	public static String mh = "B"; // Clubs
+	public static String fk = "A"; // Diamonds
 	
 	public static String[] DebugUidList = new String[]
 	{ "10009", "10010", "10086", "10085", "10090" };

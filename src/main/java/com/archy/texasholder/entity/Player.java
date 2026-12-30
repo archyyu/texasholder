@@ -22,11 +22,11 @@ import com.archy.texasholder.entity.puker.PukerHelp;
 public class Player extends User
 {
 
-	private int seatId = -1; // 座位号
+	private int seatId = -1; // Seat number
 
-	private int yourTurn = 0; // 下注标识 1 代表 yes 0 no
+	private int yourTurn = 0; // Turn flag: 1 = yes, 0 = no
 
-	private int tempBet = 0; // 存放用户面前的临时筹码
+	private int tempBet = 0; // Temporary chips placed in front of the player
 	
 	private int tempGold = 0;
 	
@@ -283,11 +283,11 @@ public class Player extends User
 		this.pkLevel = 0;
 	}
 	
-	private List<Puke> pkType = new ArrayList<Puke>();//玩家牌的集合
+	private List<Puke> pkType = new ArrayList<Puke>(); // Player's cards
 	
-	private List<Puke> fivePk = new ArrayList<Puke>();//最大五张牌
+	private List<Puke> fivePk = new ArrayList<Puke>(); // Best five cards
 	
-	private int pkLevel = 0; //扑克牌的等级
+	private int pkLevel = 0; // Hand rank level
 	
 	private long pkValue = 0L;
 	
