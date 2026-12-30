@@ -54,7 +54,7 @@ public class PukerGame extends GameRoom
 	
 	private int publicPoolBet = 0;
 	
-	private volatile AtomicReference<Player> currentPlayer = null;
+	private final AtomicReference<Player> currentPlayer = new AtomicReference<>();
 	
 	private Map<Integer,Integer> winMap = new ConcurrentHashMap<Integer,Integer>();
 	
@@ -131,7 +131,7 @@ public class PukerGame extends GameRoom
 
 	public void checkTheCurrentPlayer( long now )
 	{
-		if(this.currentPlayer == null)
+		if(this.currentPlayer.get() == null)
 		{
 			return ;
 		}
@@ -527,7 +527,7 @@ public class PukerGame extends GameRoom
 			entry.setPkLevelByPkType(this.pukerHelp);
 		}
 		
-		this.currentPlayer = null;
+		this.currentPlayer.set(null);
 		this.getPlayerMaxHandPuke();
 		this.round = 0;
 		this.balanceBet();
@@ -596,7 +596,7 @@ public class PukerGame extends GameRoom
 		}
 		
 		this.settleNextTurnPlayer();
-		if(this.currentPlayer == null)
+		if(this.currentPlayer.get() == null)
 		{
 			this.roundOverHandle();
 			return ;
@@ -755,7 +755,7 @@ public class PukerGame extends GameRoom
 
 		this.settleRoundPlayerOnRoundOver();
 		this.settleNextTurnPlayer();
-		if(this.currentPlayer == null)
+		if(this.currentPlayer.get() == null)
 		{
 			this.gameOverHandle();
 			return ;
@@ -1029,7 +1029,7 @@ public class PukerGame extends GameRoom
 	
 	public boolean isYouTurn(Player player)
 	{
-		if(this.currentPlayer == null || player == null)
+		if(this.currentPlayer.get() == null || player == null)
 		{
 			return false;
 		}
@@ -1101,7 +1101,7 @@ public class PukerGame extends GameRoom
 		super.playerStandUp(player);
 		{
 			this.publicPoolBet += player.getTotalGambleBet();
-			if(this.currentPlayer != null && player.getUid().equals(this.currentPlayer.get().getUid()))
+			if(this.currentPlayer.get() != null && player.getUid().equals(this.currentPlayer.get().getUid()))
 			{
 				this.turnOverHandle();
 			}
@@ -1155,7 +1155,7 @@ public class PukerGame extends GameRoom
 	
 	public int getNextSeatId()
 	{
-		if(currentPlayer == null)
+		if(currentPlayer.get() == null)
 		{
 			return 0;
 		}
