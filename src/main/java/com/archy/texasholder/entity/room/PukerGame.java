@@ -1,12 +1,15 @@
 package com.archy.texasholder.entity.room;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -47,23 +50,19 @@ public class PukerGame extends GameRoom
 	
 	private int maxBetSeatId = 0;
 	
-	//当前筹码数
 	private int currentRoundBet = 0;
 	
 	private int publicPoolBet = 0;
 	
-	//当前出手玩家
-	private volatile Player currentPlayer = null;
+	private volatile AtomicReference<Player> currentPlayer = null;
 	
-	private Map<Integer,Integer> winMap = new HashMap<Integer,Integer>();
+	private Map<Integer,Integer> winMap = new ConcurrentHashMap<Integer,Integer>();
 	
-	//玩家list
 	private Queue<Player> playerList = new LinkedList<Player>();
 	
-	//扑克牌Map
-	List<Puke> fiveSharePk = new ArrayList<Puke>();
+	List<Puke> fiveSharePk = Collections.synchronizedList(new ArrayList<Puke>());
 	
-	Map<Integer,Integer> roundPoolBet = new HashMap<Integer,Integer>();
+	Map<Integer,Integer> roundPoolBet = new ConcurrentHashMap<Integer,Integer>();
 
 	private volatile IRoomState roomState = new RoomStateReady();
 
@@ -136,12 +135,12 @@ public class PukerGame extends GameRoom
 		{
 			return ;
 		}
-		if(this.currentPlayer.isDropCardExpired(now))
+		if(this.currentPlayer.get().isDropCardExpired(now))
 		{
-			Player tempPlayer = this.currentPlayer;
-			log.info("roomName: " + this.getName() + " seat: " + this.currentPlayer.getSeatId() + " Id: " + this.currentPlayer.getUid() + " drop card time expired");
-			this.currentPlayer.addDropCardNum();
-			this.playerDropCard(this.currentPlayer);
+			Player tempPlayer = this.currentPlayer.get();
+			log.info("roomName: " + this.getName() + " seat: " + tempPlayer.getSeatId() + " Id: " + tempPlayer.getUid() + " drop card time expired");
+			this.currentPlayer.get().addDropCardNum();
+			this.playerDropCard(this.currentPlayer.get());
 			
 			if(tempPlayer != null)
 			{
@@ -295,14 +294,14 @@ public class PukerGame extends GameRoom
 	
 	public Player popNextPlayer()
 	{
-		this.currentPlayer = this.playerList.poll();
-		if(this.currentPlayer == null)
+		this.currentPlayer.set(this.playerList.poll());
+		if(this.currentPlayer.get() == null)
 		{
 			return null;
 		}
-		this.currentPlayer.updateYourTurnTimeStramp();
-		this.currentPlayer.setYourTurn(1);
-		return this.currentPlayer;
+		this.currentPlayer.get().updateYourTurnTimeStramp();
+		this.currentPlayer.get().setYourTurn(1);
+		return this.currentPlayer.get();
 	}
 
 	
@@ -338,11 +337,11 @@ public class PukerGame extends GameRoom
 
 	public int getSecsPassByTurn()
 	{
-		if(this.currentPlayer == null)
+		if(this.currentPlayer.get() == null)
 		{
 			return 0;
 		}
-		return this.currentPlayer.secsPassWhenYourTurn();
+		return this.currentPlayer.get().secsPassWhenYourTurn();
 	}
 	
 	//结束，结算
@@ -1035,7 +1034,7 @@ public class PukerGame extends GameRoom
 			return false;
 		}
 
-        return player.getUid().equals(this.currentPlayer.getUid());
+        return player.getUid().equals(this.currentPlayer.get().getUid());
 
     }
 
@@ -1102,7 +1101,7 @@ public class PukerGame extends GameRoom
 		super.playerStandUp(player);
 		{
 			this.publicPoolBet += player.getTotalGambleBet();
-			if(this.currentPlayer != null && player.getUid().equals(this.currentPlayer.getUid()))
+			if(this.currentPlayer != null && player.getUid().equals(this.currentPlayer.get().getUid()))
 			{
 				this.turnOverHandle();
 			}
@@ -1160,20 +1159,20 @@ public class PukerGame extends GameRoom
 		{
 			return 0;
 		}
-		return this.currentPlayer.getSeatId();
+		return this.currentPlayer.get().getSeatId();
 	}
 	
 	public Player getCurrentPlayer() {
-		return this.currentPlayer;
+		return this.currentPlayer.get();
 	}
 	
 
 	public void settleNextTurnPlayer()
 	{
 		this.popNextPlayer();
-		while(this.isPlayerTurnValid(this.currentPlayer) == false)
+		while(this.isPlayerTurnValid(this.currentPlayer.get()) == false)
 		{
-			if(this.currentPlayer == null)
+			if(this.currentPlayer.get() == null)
 			{
 				return ;
 			}

@@ -105,10 +105,11 @@ public class RoomService{
 		// we should have a schedule background job to do that
 		List<GameRoom> roomsToDestroy = this.roomsMap.values().stream().filter(item -> !item.isActive()).collect(Collectors.toList());
 		for (GameRoom room : roomsToDestroy) {
-			if (room.isEmpty()) {
-				this.destroyRoom(room);
+			synchronized (room) {
+				if (!room.isActive() && room.isEmpty()) {
+					this.destroyRoom(room);
+				}
 			}
-			this.destroyRoom(room);
 		}
 		
 	}
@@ -118,7 +119,11 @@ public class RoomService{
 
 		long now = System.currentTimeMillis();
 
-		this.roomsMap.values().forEach( item -> { item.beatHeart(now); });
+		for (PukerGame room : this.roomsMap.values()) {
+			synchronized (room) {
+				room.beatHeart(now);
+			}
+		}
 
 	}
 	

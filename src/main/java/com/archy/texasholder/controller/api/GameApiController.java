@@ -129,8 +129,12 @@ public class GameApiController extends BaseApiController {
             if (result) {
                 // Send WebSocket notification about the game action
                 sendGameActionNotification(roomId, cmd, player);
-                
-                return successResponse( new GameState(room) );
+
+                GameState snapshot = null;
+                synchronized(room) {
+                    snapshot = new GameState(room);
+                }
+                return successResponse( snapshot );
             } else {
                 return errorResponse("failed");
             }
@@ -153,9 +157,13 @@ public class GameApiController extends BaseApiController {
             }
 
             // Use the new GameStateResponse entity instead of JsonObjectWrapper
-            GameState gameState = new GameState(room);
             
-            return successResponse(gameState);
+            GameState snapshot = null;
+            synchronized(room) {
+                snapshot = new GameState(room);
+            }
+            
+            return successResponse(snapshot);
         } catch (Exception e) {
             
             return errorResponse("FailedToGetGameState: " + e.getMessage());

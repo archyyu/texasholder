@@ -112,7 +112,10 @@ public class RoomApiController extends BaseApiController {
             // Leave old room if user is already in one
             PukerGame oldRoom = this.roomService.getRoom(user.getRoomId());
             if (oldRoom != null) {
-                oldRoom.playerLeave(user);
+                synchronized (oldRoom) {
+                    oldRoom.playerLeave(user);
+                }
+                user.setRoomId(0); // Reset user's room ID after leaving
             }
             
             // Check if user is already in the target room
@@ -121,10 +124,14 @@ public class RoomApiController extends BaseApiController {
             }
             
             // Join the new room
-            int ret = room.userJoin(player);
-            player.setRoomId(room.getRoomid());
-            player.updateLastActionTime();
-            room.updateLastUpdatetime();
+            int ret = 0;
+            
+            synchronized (room) {
+                ret = room.userJoin(player);
+                player.setRoomId(room.getRoomid());
+                player.updateLastActionTime();
+                room.updateLastUpdatetime();
+            }
             
             if (ret == 0) {
                 return successResponse("UserEnterRoomOk");
@@ -154,7 +161,10 @@ public class RoomApiController extends BaseApiController {
                 return errorResponse("YourParmsIsInValid");
             }
             
-            boolean lea = room.playerLeave(user);
+            boolean lea = false;
+            synchronized (room) {
+                lea = room.playerLeave(user);
+            }
             
             if (lea) {
                 return successResponse("UserLeaveRoomOk");
@@ -173,8 +183,11 @@ public class RoomApiController extends BaseApiController {
         try {
             PukerGame room = this.roomService.getRoom(Integer.parseInt(roomId));
             if (room != null) {
-                GameState response = room.toGameState();
-                return successResponse(response);
+                GameState snapshot = null;
+                synchronized(room) {
+                    snapshot = new GameState(room);
+                }
+                return successResponse(snapshot);
             } else {
                 return errorResponse("roomNotFound");
                 // return ResponseEntity.status(404).body(ApiResponse.error("RoomNotFound"));
