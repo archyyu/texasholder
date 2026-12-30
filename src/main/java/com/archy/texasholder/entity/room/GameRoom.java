@@ -255,7 +255,7 @@ public class GameRoom
 
 	public Player[] getAllUsers()
 	{
-		return this.playerMap.values().toArray(new Player[this.playerMap.size()]);
+		return this.playerMap.values().stream().toArray(Player[]::new);
 	}
 
 	public int getUserCount()
@@ -339,9 +339,10 @@ public class GameRoom
 	
 	public Map<Integer,Player> userListToPlayerMap()
 	{
-		Map<Integer,Player> map = new HashMap<Integer,Player>();
-		map.putAll(this.playerMap);
-		return map;
+		// Map<Integer,Player> map = new HashMap<Integer,Player>();
+		// map.putAll(this.playerMap);
+		// return map;
+		return Map.copyOf(this.playerMap);
 	}
 
 	public boolean isUserPlaying(int uid) {

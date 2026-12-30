@@ -88,7 +88,7 @@ public class PukerGame extends GameRoom
 	}
 
 	public Map<Integer,Integer> getWinMap() {
-		return this.winMap;
+		return Map.copyOf(this.winMap);
 	}
 
 	public void beatHeart(long now)
@@ -702,7 +702,7 @@ public class PukerGame extends GameRoom
     }
 
 	public List<Puke> getPublicPukes() {
-		return this.fiveSharePk;
+		return List.copyOf(this.fiveSharePk);
 	}
 	
 	
