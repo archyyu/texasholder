@@ -1,5 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { User } from './models';
+import { User } from '../models';
 
 /**
  * Authentication state store — replaces the Pinia `authStore` from the Vue client.

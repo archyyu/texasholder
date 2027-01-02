@@ -1,4 +1,20 @@
 
+-- TexasHolder Poker - database schema and seed data
+-- Self-contained: creates and selects the database, then creates tables and seed data.
+--
+-- Usage:
+--   mysql -u root -p < database.sql
+--   or inside the mysql client: source /path/to/database.sql;
+--
+-- Note: re-running against a database where the tables already exist will fail.
+-- Drop the database first (DROP DATABASE texasholder;) for a clean re-import.
+
+CREATE DATABASE IF NOT EXISTS texasholder
+  CHARACTER SET utf8
+  COLLATE utf8_general_ci;
+
+USE texasholder;
+
 create table dezhou_user (
 	uid int(11) auto_increment,
 	account varchar(50) default '',

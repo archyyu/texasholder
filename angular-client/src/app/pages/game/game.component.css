@@ -34,7 +34,7 @@
 }
 
 .room-name {
-  font-size: 1.3rem;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.8rem);
   margin: 0;
   font-weight: 700;
 }
@@ -201,11 +201,12 @@
 
 /* Poker Table */
 .poker-table-container {
-  width: 100%;
+  /* Cap width by viewport height instead of using max-height, so the table
+     stays circular on wide screens instead of being squashed into an ellipse. */
+  width: min(100%, 60vh);
   aspect-ratio: 1;
-  max-height: 60vh;
   position: relative;
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .poker-table {
@@ -701,7 +702,7 @@
   }
 
   .poker-table-container {
-    max-height: 70vh;
+    width: min(100%, 70vh, 640px);
   }
 
   .seat-card {
@@ -715,5 +716,101 @@
 
   .seat-info {
     font-size: 0.8rem;
+  }
+
+  /* Keep hand cards poker-sized instead of stretching across the column */
+  .cards-grid {
+    max-width: 260px;
+    margin-inline: auto;
+  }
+
+  .cards-grid .playing-card {
+    aspect-ratio: 5 / 7;
+    height: auto;
+  }
+}
+
+/* Desktop: two-column layout — table, hand & actions on the left,
+   game log as a sticky sidebar on the right. Mobile layout is untouched. */
+@media (min-width: 1200px) {
+  .mobile-game-page {
+    max-width: 1440px;
+    padding: 20px;
+  }
+
+  .game-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-areas:
+      "header  header"
+      "table   log"
+      "hand    log"
+      "actions log";
+    gap: 16px;
+    align-items: start;
+  }
+
+  .mobile-header {
+    grid-area: header;
+  }
+
+  .poker-table-container {
+    grid-area: table;
+    width: min(100%, 72vh, 720px);
+  }
+
+  .player-hand-section {
+    grid-area: hand;
+    margin-top: 0;
+  }
+
+  .action-section {
+    grid-area: actions;
+    margin-top: 0;
+  }
+
+  .game-log-section {
+    grid-area: log;
+    margin-top: 0;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+  }
+
+  .log-content {
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+
+  .seat-wrapper {
+    width: 120px;
+    height: 120px;
+  }
+
+  .seat-card {
+    width: 84px;
+    height: 84px;
+  }
+
+  .seat-number {
+    font-size: 1.6rem;
+  }
+
+  .seat-info {
+    font-size: 0.85rem;
+  }
+
+  .lobby-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .lobby-actions button {
+    flex: 1 1 180px;
+    max-width: 280px;
+  }
+
+  .action-section button {
+    max-width: 240px;
   }
 }

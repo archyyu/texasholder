@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ApiResponse, ChatMessage, GameState, LoginResult, Room, RoomType, User } from './models';
+import { ApiResponse, ChatMessage, GameState, LoginResult, Room, RoomType, User } from '../models';
 
 /**
  * REST API service — replaces the axios-based `useApi`/`useTestApi` composables

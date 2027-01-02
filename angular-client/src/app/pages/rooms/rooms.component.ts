@@ -153,6 +153,15 @@ import { Room, RoomType } from '../../core/models';
       flex-wrap: wrap;
       gap: 8px;
     }
+    /* Responsive card grid: one column on phones, several on desktop */
+    .room-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 16px;
+    }
+    .room-list .room-card {
+      margin-bottom: 0;
+    }
   `]
 })
 export class RoomsComponent implements OnInit {

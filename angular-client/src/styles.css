@@ -6,3 +6,17 @@ html, body {
   min-height: 100vh;
   background-color: #f5f5f5;
 }
+
+/* Desktop-friendly defaults (mobile behavior unchanged) */
+body {
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+img, video {
+  max-inline-size: 100%;
+  block-size: auto;
+}

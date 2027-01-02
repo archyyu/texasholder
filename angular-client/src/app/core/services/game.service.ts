@@ -1,5 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { GameState, PlayerState, Room, User } from './models';
+import { GameState, PlayerState, Room, User } from '../models';
 
 /**
  * Game state store — replaces the Pinia `gameStore` from the Vue client.
